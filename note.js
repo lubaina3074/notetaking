@@ -7,6 +7,7 @@ const fetch = require('node-fetch').default;
 const flash = require('connect-flash');
 const fs = require('fs');
 const { ObjectId } = require("mongodb");
+const archiver = require('archiver');
 
 
 function parseObjectId(id) {
@@ -98,6 +99,7 @@ router.post('/upload', upload, async (req, res) => {
 
         const userId = req.session.user._id;
         const folderId = null;
+        const isFavorite = false;
 
         const existingFile = await bucket.find({
             'metadata.userId': userId,
@@ -118,6 +120,7 @@ router.post('/upload', upload, async (req, res) => {
             filename: req.file.originalname,
             uniqueId: newFileUniqueId,
             fileId: fileId.toString(),
+            isFavorite: isFavorite,
             message: 'Upload succeeded!'
         });
 
@@ -391,7 +394,8 @@ router.post('/create-folder', async (req, res) => {
 
         res.json({
             success: true,
-            folderId: result._id
+            folderId: result.insertedId,
+            folderName: folder.name
         });
 
     } catch (err) {
@@ -458,6 +462,7 @@ router.post('/remove-file/', async (req, res) => {
     }
 });
 
+//rename file
 router.post('/rename-file', async (req, res) => {
     const db = getDB();
     const uniqueId = req.body.uniqueId;
@@ -477,5 +482,119 @@ router.post('/rename-file', async (req, res) => {
         res.json({ success: false, error: err.message });
     };
 });
+
+//delete folder
+router.delete('/delete-folder/:id', async (req, res) => {
+    const db = getDB();
+    const folderId = req.params.id;
+    const result = await db.collection('folders').deleteOne({ _id: new ObjectId(folderId) });
+
+    if (result.deletedCount > 0) {
+        res.json({ success: true, message: "Folder has been deleted" });
+    } else {
+        res.json({ success: false, message: "Folder could not be deleted" });
+    }
+});
+
+//rename folder
+router.post('/rename-folder', async (req, res) => {
+    const db = getDB();
+    const folderId = req.body.folderId;
+    const folderName = req.body.newFolderName;
+
+    const result = await db.collection('folders').updateOne(
+        { _id: ObjectId.createFromHexString(folderId) },
+        { $set: { name: folderName } }
+    );
+
+    if (result.modifiedCount > 0) {
+        res.json({ success: true, message: "Folder name has been updated" });
+    } else {
+        res.json({ success: false, message: 'Error updating folder name' });
+    }
+
+});
+
+//download folder
+router.get('/download-folder/:id', async (req, res) => {
+    try {
+        const db = getDB();
+        const bucket = getBucket();
+        const folderId = req.params.id;
+
+        const folderObjectId = new ObjectId(folderId);
+
+        // Find folder
+        const folder = await db.collection('folders').findOne({ _id: folderObjectId });
+
+        if (!folder) {
+            return res.status(404).json({
+                success: false,
+                message: "Folder not found"
+            });
+        }
+
+        const folderName = folder.name;
+        const zipName = `${folderName}.zip`;
+
+        res.setHeader("Content-Type", "application/zip");
+        res.setHeader("Content-Disposition", `attachment; filename="${zipName}"`);
+
+        const archive = archiver("zip", { zlib: { level: 9 } });
+
+        archive.on("error", err => {
+            console.error("Archive error:", err);
+            if (!res.headersSent) res.status(500).send("Error generating ZIP");
+        });
+
+        archive.pipe(res);
+
+        // Get all files inside folder
+        const files = await bucket.find({ "metadata.folderId": folderId }).toArray();
+
+        // If no files, send an empty zip
+        if (files.length === 0) {
+            archive.append("", { name: "empty.txt" });
+        }
+
+        // Wait for ALL streams to finish
+        for (const file of files) {
+            const stream = bucket.openDownloadStream(file._id);
+
+            await new Promise((resolve, reject) => {
+                archive.append(stream, { name: `${folderName}/${file.filename}` });
+
+                stream.on("end", resolve);
+                stream.on("error", reject);
+            });
+        }
+
+        await archive.finalize();
+
+    } catch (err) {
+        console.error("Server error:", err);
+        return res.status(500).send("Internal Server Error");
+    }
+});
+
+//favorite-file 
+router.post('/favorite-file', async (req, res) => {
+    const db = getDB();
+    const uniqueId = req.body.uniqueId;
+
+    const file = await db.collection('uploads.files').find({'metadata.uniqueId': uniqueId}).limit(1).next();
+    if (!file) return res.json({success: false, message: 'File not found'});
+    const favorite = await db.collection('uploads.files').updateOne(
+        {'metadata.uniqueId': uniqueId},
+        {$set: {'metadata.isFavorite': true}}
+    );
+
+    if (favorite.modifiedCount > 0) {
+        res.json({success: true, message: 'File has been added to favorites'});
+        //add this file to the favorites list to be displayed
+    } else {
+        res.json({success: false, message: 'Error adding file to favorites'});
+    }
+})
 
 module.exports = router;

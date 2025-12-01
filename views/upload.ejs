@@ -5,6 +5,8 @@
 
   <body>
     <%- include ('partials/rightMenuUpload') %>
+    <%- include ('partials/rightMenuForFolder') %>
+
       <h2 style="color: white">Upload in md format!</h2>
 
       <form id="upload-form" enctype="multipart/form-data" method="post">
@@ -22,14 +24,14 @@
 
       <div class="file-list">
         <!-- Folders Section -->
-        <ul class="folder-list">
+        <ul class="folder-list" id="folder-list">
           <% if (folderArray && folderArray.length> 0) { %> <% folderArray.forEach(function(folder) { %>
               <% if(folder) { %>
                 <% const folderId=folder._id.toString(); %>
                   <% } %>
-                    <li class="folder-item" data-folder-id="<%= folder._id %>">
-                      <img src="/images/folder.png" class="folder-img" id="folderImg" />
-                      <%= folder.name %>
+                    <li class="folder-item" id="folder-item-<%=folder._id%>" data-folder-id="<%= folder._id %>">
+                      <img src="/images/folder.png" class="folder-img" />
+                      <span class="folder-name"> <%= folder.name %> </span>
                     </li>
                     <% }) %>
                       <% } else { %>
@@ -62,6 +64,7 @@
   </body>
 
   <script src="/js/rightMenuUpload.js"></script>
+  <script src="/js/rightMenuForFolder.js"></script>
 
   <script>
     function dragstartHandler(ev) {
@@ -84,15 +87,15 @@
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ name: folderName }),
       });
+      
 
       const data = await response.json();
       if (data.success) {
         alert("Folder created!");
-
-        //try later to update UI automatically
+        
         window.location.reload();
-      }
     };
+  }
 
     document.querySelectorAll(".file-double-click-trigger").forEach((el) => {
       el.addEventListener("dblclick", function () {

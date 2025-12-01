@@ -607,14 +607,17 @@ textarea:focus {
   flex-direction: column;
   align-items: left;
   margin-bottom: 15px;
+  margin-top: 9px; 
+  cursor: pointer;
 }
 
 
 .folder-item .folder-img {
-  width: 100px;
-  height: 90px;
-  margin-right: 10px;
+  width: 70px;
+  height: 80px;
+  margin-right: 5px;
   display: flex;
+  margin-top: 3px;
 }
 
 .folder-list {
@@ -636,7 +639,7 @@ textarea:focus {
 
 .folder-list ul li {
   list-style: none;
-  margin-right: 30px;
+
 }
 
 .folder-contents {
@@ -704,13 +707,7 @@ textarea:focus {
   border: 2px solid #007bff; 
 }
 
-#folderImg{
-  width: 70px;
-  height: 80px;
-  margin-left: 20px;
-  cursor: pointer;
-  pointer-events: none;
-}
+
 
 .folder-display {
   width: 80%; 
@@ -749,6 +746,23 @@ textarea:focus {
 }
 
 #right-menu-upload-options li {
+  padding: 5px 5px; 
+  cursor: pointer;
+  list-style-type: none;
+  margin-right: 20px;
+  font-size: 15px;
+}
+
+#right-menu-for-folder-options {
+  position: absolute;
+  background-color: #2E5090;
+  border: 1px solid #ccc;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  color: white;
+}
+
+#right-menu-for-folder-options li {
   padding: 5px 5px; 
   cursor: pointer;
   list-style-type: none;

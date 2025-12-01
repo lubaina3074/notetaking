@@ -54,7 +54,6 @@ document.getElementById('rename-file').addEventListener('click', async function 
     }
 });
 
-
 document.getElementById('delete-file').addEventListener('click', async function () {
     const currentUniqueId = customMenu.getAttribute('data-target-unique-id');
     if (!currentUniqueId) return;
@@ -83,5 +82,19 @@ document.getElementById('download-file').addEventListener('click', function() {
     customMenu.style.display = "none";
     window.location.href = `/notes/download/${currentUniqueId}`;
 });
+
+document.getElementById('favorite-file').addEventListener('click', async function() {
+    const currentUniqueId = customMenu.getAttribute('data-target-unique-id');
+    if (!currentUniqueId) return;
+
+    const response = await fetch ('/notes/favorite-file', {
+        method: 'POST',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({uniqueId: currentUniqueId})
+    });
+    const data = await response.json();
+
+
+})
 
 });
