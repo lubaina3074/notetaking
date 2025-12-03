@@ -2,9 +2,7 @@ node_modules/
 public/images/
 .env
 dump/
-note.js
-home.js
+src/
 views/
-style.css
 js/
 
