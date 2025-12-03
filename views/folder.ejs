@@ -4,6 +4,16 @@
 <%- include('base', { title: "Folder contents" }) %>
 
     <body>
+        <main id="main-content">
+        <div class="container">
+            <input style="margin-top: 20px" type="text" id="searchInput" placeholder="Search note..." />
+        </div>
+
+         <p id="noResults" style="display: none; color: red; text-align: center; margin-top: 1rem;">
+          No results found
+        </p>
+
+
         <%- include ('partials/rightMenuFolder') %>
             <div class="folder-contents">
                 <ul class="files-list">
@@ -29,15 +39,50 @@
                                                 added in
                                                 this folder </li>
                                             <% } %>
-                                                
+
 
             </div>
-            <button type="button" style="margin-top: 400px; display: flex; justify-content:center" id="backBtn" onclick= "window.history.back()" >Back to Uploads</button>
+            <button type="button" style="margin-top: 400px; display: flex; justify-content:center" id="backBtn"
+                onclick="window.history.back()">Back to Uploads</button>
+            </main>
     </body>
 
     <script src="/js/rightMenuFolder.js"></script>
 
     <script>
+        const searchInput = document.getElementById("searchInput");
+        const fileList = document.getElementById("file-list");
+        const fileItems = document.getElementsByTagName("li");
+        const noResuts = document.getElementById('noResults');
+
+        searchInput.addEventListener('keyup', function () {
+            const filter = searchInput.value.toLowerCase();
+            let found = false;
+
+            // Loop through list items
+            for (let i = 0; i < fileItems.length; i++) {
+                const itemText = fileItems[i].textContent.toLowerCase();
+
+                // Check if input matches item text
+                if (itemText.indexOf(filter) > -1) {
+                    fileItems[i].style.display = '';
+                    found = true;
+                } else {
+                    fileItems[i].style.display = 'none';
+                }
+            }
+            if (filter === '') {
+                noResults.textContent = '';
+                noResults.style.display = "none";
+            } else if (!found) {
+                noResults.style.display = 'block';
+                noResults.textContent = "No results found";
+            } else {
+                noResults.style.display = 'none';
+                noResults.textContent = '';
+            }
+        });
+
         document.querySelectorAll('.file-double-click-trigger').forEach(el => {
             el.addEventListener('dblclick', function () {
                 const uniqueId = this.dataset.uniqueId;

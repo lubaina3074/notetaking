@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+
+<html>
+    <head>
+        <%- include ('base', {title: 'Settings'}) %>
+    </head>
+
+    <body>
+        <main id="main-content">
+            <div class="account-details">
+                <h1> Account details</h1>
+                <label for="email"> <h2> Email </h2></label>
+                <h3> <%= email %> </h3>
+                <label for="name"><h2> Name</h2></label>
+                <h3> <%= userName %></h3>
+            
+           <a id="change-password"> Change password</a> 
+            </div>
+
+            <div id="passwordChange">
+                
+            </div>
+        </main>
+    </body>
+
+    <script>
+        document.getElementById('change-password').addEventListener('click', function() {
+            
+            window.location.href = '/change-password';
+        })
+    </script>
+</html>

@@ -43,12 +43,12 @@ document.getElementById('rename-file').addEventListener('click', async function 
         alert("File renamed successfully!");
 
         //update UI
-        const fileElement = document.querySelector(`[data-unique-id="${currentUniqueId}"]`)
-        if (fileElement) {
-            const filenameSpan = document.querySelector('.file-name');
-            if (filenameSpan) filenameSpan.textContent = filename;
-        }
+        const fileItem = document.querySelector(`[data-unique-id="${currentUniqueId}"]`);
 
+        if (fileItem) {
+            const name = fileItem.querySelector('.file-name');
+            name.textContent = filename;
+        }
     } else {
         alert("Failed to rename file");
     }
@@ -93,8 +93,12 @@ document.getElementById('favorite-file').addEventListener('click', async functio
         body: JSON.stringify({uniqueId: currentUniqueId})
     });
     const data = await response.json();
-
-
-})
+    if (data.success) {
+        alert('File has been added to favorites!');
+    } else 
+    {
+        alert('Error adding file to favorites');
+    };
+});
 
 });

@@ -3,7 +3,6 @@ const http = require('http');
 const app = express();
 const path = require('path');
 const { dirname } = require('path/posix');
-const port = 3000;
 const { connectDB, getDB } = require('./db');
 const session = require('express-session');
 const noteRouter = require('./note');
@@ -169,13 +168,22 @@ app.get('/users/:email', async (req,res) => {
     }
 })
 
+app.get('/settings', async(req, res) => {
 
+    const userId = req.session.user._id;
+    const email = req.session.user.email;
+    const userName = req.session.user.name;
+
+    res.render('settings', {userId: userId, email:email, userName: userName});
+})
 
 
 app.use(express.static(path.join(__dirname, 'public')));
 
+const port = process.env.PORT || 9000;
 
-app.listen(port, () => {
+
+app.listen(port, "0.0.0.0", () => {
     console.log(`Note taking server running at http://localhost:${port}`);
 });
 

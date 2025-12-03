@@ -388,7 +388,8 @@ router.post('/create-folder', async (req, res) => {
         const folder = {
             name: req.body.name,
             userId: userID,
-            createdAt: new Date()
+            createdAt: new Date(),
+            isFavorite: false
         }
         const result = await db.collection('folders').insertOne(folder);
 
@@ -582,19 +583,75 @@ router.post('/favorite-file', async (req, res) => {
     const db = getDB();
     const uniqueId = req.body.uniqueId;
 
-    const file = await db.collection('uploads.files').find({'metadata.uniqueId': uniqueId}).limit(1).next();
-    if (!file) return res.json({success: false, message: 'File not found'});
+    const file = await db.collection('uploads.files').find({ 'metadata.uniqueId': uniqueId }).limit(1).next();
+    if (!file) return res.json({ success: false, message: 'File not found' });
     const favorite = await db.collection('uploads.files').updateOne(
-        {'metadata.uniqueId': uniqueId},
-        {$set: {'metadata.isFavorite': true}}
+        { 'metadata.uniqueId': uniqueId },
+        { $set: { 'metadata.isFavorite': true } }
     );
 
     if (favorite.modifiedCount > 0) {
-        res.json({success: true, message: 'File has been added to favorites'});
-        //add this file to the favorites list to be displayed
+        res.json({ success: true, message: 'File has been added to favorites' });
+
     } else {
-        res.json({success: false, message: 'Error adding file to favorites'});
+        res.json({ success: false, message: 'Error adding file to favorites' });
     }
-})
+});
+
+router.get('/favorites', async (req, res) => {
+    const db = getDB();
+    const fileArray = await db.collection('uploads.files').find({ 'metadata.isFavorite': true }).toArray();
+    const folderArray = await db.collection('folders').find({isFavorite: true}).toArray();
+    res.render('favorite', { fileArray: fileArray, folderArray: folderArray });
+});
+
+router.post('/remove-from-favorites/:uniqueId', async (req, res) => {
+    const db = getDB();
+    const uniqueId = req.params.uniqueId;
+
+    try {
+        const removeFavorite = await db.collection('uploads.files').updateOne(
+            { 'metadata.uniqueId': uniqueId },
+            { $set: { 'metadata.isFavorite': false } }
+        )
+        if (removeFavorite.modifiedCount > 0) {
+            res.json({ success: true });
+        } else {
+            res.json({ success: false });
+        }
+    } catch (err) {
+        console.error(err);
+        res.status(500).json({ success: false, error: 'Database error' });
+    }
+});
+
+router.post('/favorite-folder', async (req, res) => {
+    const folderId = req.body.folderId;
+    const db = getDB();
+    const favorite = await db.collection('folders').updateOne(
+        {_id: ObjectId.createFromHexString(folderId) },
+        {$set: {isFavorite: true}}
+    )
+    if (favorite.modifiedCount > 0) {
+        res.json({success: true, message: "Folder added to favorites"});
+    } else {
+        res.json({success: false, message: "Error adding folder to favorites"});
+    }
+});
+
+router.post('/remove-folder-from-favorites', async (req, res) => {
+    const folderId = req.body.folderId;
+    const db = getDB();
+    const removeFavorite = await db.collection('folders').updateOne(
+        {_id: ObjectId.createFromHexString(folderId)},
+        {$set: {isFavorite: false}}
+    );
+
+    if (removeFavorite.modifiedCount > 0) {
+        res.json({success: true, message: "Folder has been removed from favorites"});
+    } else {
+        res.json({success: false, message: "Error removing folder from favorites"});
+    };
+});
 
 module.exports = router;

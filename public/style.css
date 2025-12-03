@@ -535,8 +535,8 @@ textarea:focus {
 
 
 #main-content {
-    transition: margin-left 0.3s ease-in-out;
-    margin-left: 0;
+  transition: margin-left .5s;
+  padding: 20px;
 }
 
 #main-content.pushed {
@@ -549,6 +549,16 @@ textarea:focus {
 
 #folderBtn {
     display: flex;
+}
+
+#searchInput {
+  display: flex;
+  width: 400px;
+  height: 20px;
+  justify-content: center;
+  margin: 0 auto;
+  border-color: paleturquoise;
+  transition: border-color 0.3s ease;
 }
 
 .file-list {
@@ -624,7 +634,7 @@ textarea:focus {
   font-size: 18px;
   text-align: center;
   display: flex;
-  margin-bottom: 10px;
+  margin-bottom: 20px;
 }
 
 .folder-list ul {
@@ -654,6 +664,19 @@ textarea:focus {
 .folder-contents li {
   list-style-type: none;
 
+}
+
+.favorite-contents {
+  width: 50%;
+  display: flex;
+  height: 50%;
+  align-items: center;
+  margin: 30px auto 0 auto;
+  justify-content: flex-start;
+}
+
+.favorite-contents li {
+  list-style-type: none;
 }
 
 .note-content {
@@ -769,6 +792,79 @@ textarea:focus {
   margin-right: 20px;
   font-size: 15px;
 }
+
+#right-menu-favorites-options {
+  position: absolute;
+  background-color: #2E5090;
+  border: 1px solid #ccc;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  color: white;
+}
+
+#right-menu-favorites-options li {
+  padding: 5px 5px; 
+  cursor: pointer;
+  list-style-type: none;
+  margin-right: 20px;
+  font-size: 15px;
+}
+
+#right-menu-favorites-folder-options {
+  position: absolute;
+  background-color: #2E5090;
+  border: 1px solid #ccc;
+  box-shadow: 2px 2px 5px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  color: white;
+}
+
+#right-menu-favorites-folder-options li {
+  padding: 5px 5px; 
+  cursor: pointer;
+  list-style-type: none;
+  margin-right: 20px;
+  font-size: 15px;
+}
+
+.account-details {
+  display: block;
+  font-family: 'Times New Roman', Times, serif;
+  font-size: 16px;
+  color: #333333;
+  position: relative;
+  font-family: 'Times New Roman', Times, serif;
+  margin-top: 2rem;
+  text-align: center;
+}
+
+#change-password {
+  color: black;
+  font-size: 20px;
+  cursor: pointer;
+  display: inline-block;
+  font-size: 1.25rem;
+  margin-top: 20px;
+}
+
+.account-details label {
+  color: lightcoral;
+  font-size: 25px;
+  font-size: 1.5625rem;
+}
+
+.account-details h3 {
+  color: black;
+  box-sizing: border-box;
+  padding: 7px 10px;
+  background-color: lavender;
+  width: 500px;
+  height: 40px;
+  text-align: center;
+  margin: 5px auto 20px auto;
+}
+
+
 
 @keyframes slide {
   0% {

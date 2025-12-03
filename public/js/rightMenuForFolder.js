@@ -54,6 +54,7 @@ document.getElementById('rename-folder').addEventListener('click', async functio
     if (!currentFolderId) return;
     customMenu.style.display = "none";
     const newFolderName = prompt('Enter the new folder name:');
+    if (!newFolderName) return;
 
     const response = await fetch('/notes/rename-folder', {
         method: 'POST',
@@ -79,6 +80,25 @@ document.getElementById('download-folder').addEventListener('click', async funct
     if (!folderId) return;
     customMenu.style.display = "none";
     window.location.href = `/notes/download-folder/${folderId}`;
+    })
+
+    document.getElementById('favorite-folder').addEventListener('click', async function() {
+        const folderId = customMenu.getAttribute('data-target-folder-id');
+        if (!folderId) return;
+
+        const response = await fetch('/notes/favorite-folder', {
+        method: 'POST',
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({folderId: folderId}),
+        });
+
+        const data = await response.json();
+
+        if(data.success) {
+            alert('Folder has been added to favorites');
+        } else {
+            alert('Error adding folder to favorites');
+        }
     })
 });
 
