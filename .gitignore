@@ -1,4 +1,10 @@
 node_modules/
-public/images/*.mp4
+public/images/
 .env
 dump/
+note.js
+home.js
+views/
+style.css
+js/
+
